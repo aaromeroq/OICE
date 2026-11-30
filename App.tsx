@@ -30,6 +30,7 @@ const App: React.FC = () => {
     email: string;
     role: string;
     approved: boolean;
+    canManageNews?: boolean;
     institution?: string;
     position?: string;
     country?: string;
@@ -48,6 +49,7 @@ const App: React.FC = () => {
           email: email || '',
           role: data.role || 'member',
           approved: data.approved || false,
+          canManageNews: data.canManageNews || false,
           institution: data.institution || '',
           position: data.position || data.cargo || '',
           country: data.country || ''
@@ -59,6 +61,7 @@ const App: React.FC = () => {
           email: email || '',
           role: 'member',
           approved: false,
+          canManageNews: false,
           institution: '',
           position: '',
           country: ''
@@ -231,7 +234,7 @@ const App: React.FC = () => {
       case 'members':
         return <Members />;
       case 'news':
-        return <News />;
+        return <News userProfile={userProfile} />;
       case 'glossary':
         return <Glossary />;
       case 'admin':

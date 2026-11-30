@@ -6,6 +6,9 @@ export interface NewsItem {
   source: string;
   country?: string;
   link: string;
+  isFromCloud?: boolean;
+  authorName?: string;
+  createdByUid?: string;
 }
 
 export const newsData: NewsItem[] = [

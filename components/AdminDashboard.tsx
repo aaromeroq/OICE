@@ -13,6 +13,7 @@ import { UsersIcon, BriefcaseIcon } from './Icons';
 
 export const AdminDashboard: React.FC = () => {
   const [pendingUsers, setPendingUsers] = useState<any[]>([]);
+  const [approvedUsers, setApprovedUsers] = useState<any[]>([]);
   const [pendingCommunities, setPendingCommunities] = useState<any[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [loadingCommunities, setLoadingCommunities] = useState(true);
@@ -20,14 +21,18 @@ export const AdminDashboard: React.FC = () => {
 
   const fetchPendingData = async () => {
     try {
-      // 1. Fetch pending users
-      const usersQuery = query(collection(db, 'users'), where('approved', '==', false));
-      const usersSnapshot = await getDocs(usersQuery);
-      const usersList = usersSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
+      // 1. Fetch all users and split pending vs approved
+      const allUsersSnap = await getDocs(collection(db, 'users'));
+      const allUsers = allUsersSnap.docs.map(d => ({
+        id: d.id,
+        ...d.data()
       }));
-      setPendingUsers(usersList);
+      setPendingUsers(allUsers.filter((u: any) => !u.approved));
+      setApprovedUsers(
+        allUsers
+          .filter((u: any) => u.approved)
+          .sort((a: any, b: any) => (a.name || '').localeCompare(b.name || ''))
+      );
       setLoadingUsers(false);
 
       // 2. Fetch pending communities
@@ -52,10 +57,30 @@ export const AdminDashboard: React.FC = () => {
     try {
       await updateDoc(doc(db, 'users', userId), { approved: true });
       setMessage('Usuario aprobado con éxito.');
+      const target = pendingUsers.find(u => u.id === userId);
       setPendingUsers(pendingUsers.filter(u => u.id !== userId));
+      if (target) {
+        setApprovedUsers([...approvedUsers, { ...target, approved: true }]);
+      }
     } catch (err) {
       console.error(err);
       alert('Error al aprobar el usuario.');
+    }
+  };
+
+  const toggleNewsEditor = async (user: any) => {
+    const nextVal = !Boolean(user.canManageNews);
+    try {
+      await updateDoc(doc(db, 'users', user.id), { canManageNews: nextVal });
+      setApprovedUsers(approvedUsers.map(u => u.id === user.id ? { ...u, canManageNews: nextVal } : u));
+      setMessage(
+        nextVal
+          ? `Permiso de Editor de Noticias (Eje 4) habilitado para ${user.name}.`
+          : `Permiso de Editor de Noticias revocado para ${user.name}.`
+      );
+    } catch (err) {
+      console.error(err);
+      alert('Error al actualizar el permiso de edición de noticias.');
     }
   };
 
@@ -217,6 +242,83 @@ export const AdminDashboard: React.FC = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Section 3: News Editors Management (Eje 4) */}
+          <div className="bg-white rounded-2xl border border-stone-200 shadow-editorial p-6">
+            <div className="flex items-center justify-between border-b hairline pb-3 mb-4">
+              <div className="flex items-center gap-3">
+                <UsersIcon className="h-5 w-5 text-teal-700" />
+                <div>
+                  <h4 className="font-display text-lg text-ink font-semibold">Editores de Noticias (Eje 4 y Administradores)</h4>
+                  <p className="text-[11px] text-ink/55">
+                    Habilita a investigadores aprobados para publicar, editar y eliminar noticias en ripcel.com.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {loadingUsers ? (
+              <div className="text-center py-6 text-sm text-ink/50 font-mono">Cargando investigadores aprobados...</div>
+            ) : approvedUsers.length === 0 ? (
+              <div className="text-center py-6 text-sm text-ink/40 font-mono">No hay investigadores aprobados aún.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left font-sans text-xs">
+                  <thead>
+                    <tr className="bg-stone-50 border-b hairline text-ink/50 uppercase font-mono tracking-wider">
+                      <th className="py-3 px-4">Nombre</th>
+                      <th className="py-3 px-4">Institución / País</th>
+                      <th className="py-3 px-4">Rol</th>
+                      <th className="py-3 px-4 text-right">Acceso Noticias (Eje 4)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y hairline text-ink/80">
+                    {approvedUsers.map((u) => {
+                      const isAdminUser = u.role === 'admin';
+                      const hasNewsPerm = isAdminUser || Boolean(u.canManageNews);
+                      return (
+                        <tr key={u.id} className="hover:bg-stone-50/50">
+                          <td className="py-3 px-4">
+                            <div className="font-semibold">{u.name}</div>
+                            <div className="text-[10px] text-ink/50 font-mono">{u.email}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div>{u.institution || '—'}</div>
+                            <div className="text-[10px] text-ink/50">{u.country || ''}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                              isAdminUser ? 'bg-teal-100 text-teal-800' : 'bg-stone-100 text-stone-700'
+                            }`}>
+                              {isAdminUser ? 'Admin' : 'Investigador'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            {isAdminUser ? (
+                              <span className="text-[10px] font-mono text-teal-700 font-bold">
+                                ✓ Acceso total (Admin)
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => toggleNewsEditor(u)}
+                                className={`px-3.5 py-1.5 rounded-full text-[10px] font-mono uppercase tracking-wider font-bold transition-all ${
+                                  hasNewsPerm
+                                    ? 'bg-amber-50 hover:bg-rose-50 text-amber-800 hover:text-rose-700 border border-amber-300'
+                                    : 'bg-teal-700 hover:bg-teal-800 text-white'
+                                }`}
+                              >
+                                {hasNewsPerm ? '✓ Editor Activo (Revocar)' : '＋ Habilitar Editor'}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

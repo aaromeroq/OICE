@@ -24,12 +24,20 @@ service cloud.firestore {
         getUserData().approved == true;
     }
 
+    // Verificar si el usuario es editor autorizado de noticias (Eje 4)
+    function isNewsEditor() {
+      return isAuthenticated() &&
+        getUserData().approved == true &&
+        getUserData().canManageNews == true;
+    }
+
     // Reglas para usuarios (perfiles)
     match /users/{userId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() && 
         (request.resource.data.role == 'member' || request.resource.data.role == 'investigator') && 
-        request.resource.data.approved == false;
+        request.resource.data.approved == false &&
+        (!('canManageNews' in request.resource.data) || request.resource.data.canManageNews == false);
       allow update, delete: if isAdmin();
     }
 
@@ -61,6 +69,15 @@ service cloud.firestore {
       
       // Eliminar: Solo administradores
       allow delete: if isAdmin();
+    }
+
+    // Reglas para Noticias (Sección pública gestionada por Administradores y Editores del Eje 4)
+    match /news/{newsId} {
+      // Cualquier visitante puede leer las noticias en ripcel.com
+      allow read: if true;
+
+      // Crear, editar y eliminar: Administradores o Editores de Noticias autorizados (Eje 4)
+      allow create, update, delete: if isAdmin() || isNewsEditor();
     }
   }
 }
