@@ -186,7 +186,7 @@ Estructura JSON requerida obligatoriamente:
 {
   "name": "Nombre de la comunidad",
   "description": "Resumen general de los objetivos, historia y participantes del proyecto en español",
-  "country": "Nombre del país de Iberoamérica en español (debe coincidir con la lista de 15 países, ej. España, Portugal, México, Costa Rica, Colombia, Brasil, Argentina, Chile, Perú, Ecuador, etc.)",
+  "country": "Nombre del país de Iberoamérica en español (debe coincidir con la lista de 16 países, ej. España, Portugal, México, Costa Rica, Colombia, Brasil, Argentina, Chile, Perú, Ecuador, etc.)",
   "location": {
     "lat": latitud decimal aproximada o real del proyecto,
     "lng": longitud decimal aproximada o real del proyecto

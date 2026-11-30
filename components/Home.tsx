@@ -301,7 +301,7 @@ export const Home: React.FC<HomeProps> = ({ setActiveTab, onSelectCountry }) => 
                         </div>
                         <div className="lg:col-span-4 lg:col-start-9 flex flex-col gap-4 justify-end">
                             <div className="p-6 rounded-2xl border border-ivory-100/15 bg-ivory-100/5 backdrop-blur-sm">
-                                <div className="font-display text-[64px] leading-none text-copper-300">15</div>
+                                <div className="font-display text-[64px] leading-none text-copper-300">16</div>
                                 <div className="mt-3 pt-3 border-t border-ivory-100/10 text-[10px] font-semibold uppercase tracking-[0.3em] text-ivory-100/60">
                                     {t('home.about.countriesLabel')}
                                 </div>
