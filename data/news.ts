@@ -11,6 +11,11 @@ export interface NewsItem {
   link: string;
   category?: NewsCategory;
   highlight?: string;
+  // Campos específicos de Publicaciones CYTED
+  publicationType?: string;
+  doiIsbn?: string;
+  authors?: string;
+  year?: string;
   publishedInCyted?: boolean;
   isFromCloud?: boolean;
   authorName?: string;

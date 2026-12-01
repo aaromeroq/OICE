@@ -29,6 +29,15 @@ interface NewsProps {
 
 const NEWS_CATEGORIES: NewsCategory[] = ['Noticia', 'Evento', 'Publicación', 'Logro'];
 
+const PUBLICATION_TYPES = [
+    'Artículo científico',
+    'Libro',
+    'Capítulo de libro',
+    'Ponencia / Memoria de congreso',
+    'Informe técnico / Documento de trabajo',
+    'Tesis de grado / posgrado'
+];
+
 const emptyForm = () => ({
     category: 'Noticia' as NewsCategory,
     date: new Date().toISOString().split('T')[0],
@@ -36,6 +45,10 @@ const emptyForm = () => ({
     summary: '',
     description: '',
     highlight: '',
+    publicationType: 'Artículo científico',
+    doiIsbn: '',
+    authors: '',
+    year: String(new Date().getFullYear()),
     source: 'Red RIPCEL - Eje 4',
     country: '',
     link: '',
@@ -87,6 +100,10 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                     link: raw.link || '#',
                     category: (raw.category as NewsCategory) || 'Noticia',
                     highlight: raw.highlight || '',
+                    publicationType: raw.publicationType || '',
+                    doiIsbn: raw.doiIsbn || '',
+                    authors: raw.authors || '',
+                    year: raw.year || (raw.date ? String(raw.date).slice(0, 4) : ''),
                     publishedInCyted: Boolean(raw.publishedInCyted),
                     isFromCloud: true,
                     authorName: raw.authorName || '',
@@ -145,6 +162,10 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
             summary: item.summary,
             description: item.description || '',
             highlight: item.highlight || '',
+            publicationType: item.publicationType || 'Artículo científico',
+            doiIsbn: item.doiIsbn || '',
+            authors: item.authors || '',
+            year: item.year || (item.date ? item.date.slice(0, 4) : String(new Date().getFullYear())),
             source: item.source,
             country: item.country || '',
             link: item.link === '#' ? '' : item.link,
@@ -168,6 +189,10 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                 summary: form.summary.trim(),
                 description: form.description.trim(),
                 highlight: form.highlight.trim(),
+                publicationType: form.category === 'Publicación' ? form.publicationType : '',
+                doiIsbn: form.category === 'Publicación' ? form.doiIsbn.trim() : '',
+                authors: form.category === 'Publicación' ? form.authors.trim() : '',
+                year: form.category === 'Publicación' ? (form.year.trim() || form.date.slice(0, 4)) : '',
                 date: form.date || new Date().toISOString().split('T')[0],
                 source: form.source.trim() || 'Red RIPCEL',
                 country: form.country || '',
@@ -302,83 +327,210 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                         </div>
 
                         <div className="space-y-3 text-xs">
-                            {/* Fecha */}
-                            <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
-                                <div>
-                                    <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Fecha</div>
-                                    <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.date}</div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => copyToClipboard(cytedModalItem.date, 'Fecha')}
-                                    className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
-                                >
-                                    📋 Copiar
-                                </button>
-                            </div>
-
-                            {/* Título */}
-                            <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                    <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Título</div>
-                                    <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.title}</div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => copyToClipboard(cytedModalItem.title, 'Título')}
-                                    className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
-                                >
-                                    📋 Copiar
-                                </button>
-                            </div>
-
-                            {/* Resumen */}
-                            <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                    <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Resumen</div>
-                                    <div className="text-stone-700 mt-0.5 leading-relaxed">{cytedModalItem.summary}</div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => copyToClipboard(cytedModalItem.summary, 'Resumen')}
-                                    className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
-                                >
-                                    📋 Copiar
-                                </button>
-                            </div>
-
-                            {/* Descripción */}
-                            <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
-                                <div className="flex-1">
-                                    <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Descripción (para editor TinyMCE)</div>
-                                    <div className="text-stone-700 mt-0.5 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
-                                        {buildCytedDescription(cytedModalItem)}
+                            {cytedModalItem.category === 'Publicación' ? (
+                                <>
+                                    {/* Tipo de publicación */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                        <div>
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Tipo de publicación · Área temática</div>
+                                            <div className="font-bold text-stone-800 mt-0.5">
+                                                {cytedModalItem.publicationType || 'Artículo científico'} · Área 7 – Energía
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.publicationType || 'Artículo científico', 'Tipo de publicación')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
+                                        >
+                                            📋 Copiar
+                                        </button>
                                     </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => copyToClipboard(buildCytedDescription(cytedModalItem), 'Descripción')}
-                                    className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
-                                >
-                                    📋 Copiar
-                                </button>
-                            </div>
 
-                            {/* Destaque */}
-                            {cytedModalItem.highlight && (
-                                <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
-                                    <div>
-                                        <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Destaque</div>
-                                        <div className="font-semibold text-stone-800 mt-0.5">{cytedModalItem.highlight}</div>
+                                    {/* Título */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Título</div>
+                                            <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.title}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.title, 'Título')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => copyToClipboard(cytedModalItem.highlight || '', 'Destaque')}
-                                        className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
-                                    >
-                                        📋 Copiar
-                                    </button>
-                                </div>
+
+                                    {/* Prólogo */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Prólogo (Abstract / Resumen para TinyMCE)</div>
+                                            <div className="text-stone-700 mt-0.5 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
+                                                {cytedModalItem.description?.trim() || cytedModalItem.summary}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.description?.trim() || cytedModalItem.summary, 'Prólogo')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* ISBN/ISSN/DOI */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                        <div>
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">ISBN / ISSN / DOI</div>
+                                            <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.doiIsbn || '—'}</div>
+                                        </div>
+                                        {cytedModalItem.doiIsbn && (
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.doiIsbn || '', 'ISBN/ISSN/DOI')}
+                                                className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
+                                            >
+                                                📋 Copiar
+                                            </button>
+                                        )}
+                                    </div>
+
+                                    {/* Enlace */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                        <div className="min-w-0 flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Enlace</div>
+                                            <div className="font-mono text-teal-700 mt-0.5 truncate">{cytedModalItem.link && cytedModalItem.link !== '#' ? cytedModalItem.link : 'https://www.ripcel.com'}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.link && cytedModalItem.link !== '#' ? cytedModalItem.link : 'https://www.ripcel.com', 'Enlace')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Año & País */}
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-2">
+                                            <div>
+                                                <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Año</div>
+                                                <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.year || cytedModalItem.date.slice(0, 4)}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.year || cytedModalItem.date.slice(0, 4), 'Año')}
+                                                className="px-2.5 py-1 bg-stone-100 hover:bg-teal-50 text-stone-700 font-bold rounded-lg border border-stone-200"
+                                            >
+                                                📋
+                                            </button>
+                                        </div>
+                                        <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-2">
+                                            <div>
+                                                <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">País</div>
+                                                <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.country || 'Iberoamérica'}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Autores */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Autores</div>
+                                            <div className="text-stone-800 mt-0.5">{cytedModalItem.authors || '—'}</div>
+                                        </div>
+                                        {cytedModalItem.authors && (
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.authors || '', 'Autores')}
+                                                className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                            >
+                                                📋 Copiar
+                                            </button>
+                                        )}
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    {/* Fecha */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                        <div>
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Fecha</div>
+                                            <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.date}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.date, 'Fecha')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Título */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Título</div>
+                                            <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.title}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.title, 'Título')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Resumen */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Resumen</div>
+                                            <div className="text-stone-700 mt-0.5 leading-relaxed">{cytedModalItem.summary}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.summary, 'Resumen')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Descripción */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Descripción (para editor TinyMCE)</div>
+                                            <div className="text-stone-700 mt-0.5 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
+                                                {buildCytedDescription(cytedModalItem)}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(buildCytedDescription(cytedModalItem), 'Descripción')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Destaque */}
+                                    {cytedModalItem.highlight && (
+                                        <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                            <div>
+                                                <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Destaque</div>
+                                                <div className="font-semibold text-stone-800 mt-0.5">{cytedModalItem.highlight}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.highlight || '', 'Destaque')}
+                                                className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200"
+                                            >
+                                                📋 Copiar
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
                             )}
                         </div>
 
@@ -523,9 +675,72 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                                 />
                             </div>
 
+                            {form.category === 'Publicación' && (
+                                <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
+                                    <div className="md:col-span-3 text-[10px] font-mono uppercase tracking-wider font-bold text-indigo-800">
+                                        📚 Campos específicos de Publicaciones (Portal CYTED)
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            Tipo de publicación *
+                                        </label>
+                                        <select
+                                            value={form.publicationType}
+                                            onChange={e => setForm({ ...form, publicationType: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        >
+                                            {PUBLICATION_TYPES.map(pt => (
+                                                <option key={pt} value={pt}>{pt}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            ISBN / ISSN / DOI
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Ej. 10.3390/en19010123 o ISSN 1996-1073"
+                                            value={form.doiIsbn}
+                                            onChange={e => setForm({ ...form, doiIsbn: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            Año
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="2026"
+                                            value={form.year}
+                                            onChange={e => setForm({ ...form, year: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="md:col-span-3">
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            Autores
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Ej. A. Romero Quete, S. Rivera Rodríguez, A. Alonso-Frank, J. M. Riquelme Santos"
+                                            value={form.authors}
+                                            onChange={e => setForm({ ...form, authors: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        />
+                                    </div>
+                                </div>
+                            )}
+
                             <div className="md:col-span-3">
                                 <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
-                                    Descripción Completa <span className="font-normal text-stone-400 normal-case">(Opcional · Cuerpo completo para el campo "Descripción" de CYTED)</span>
+                                    {form.category === 'Publicación' ? 'Prólogo / Abstract Completo' : 'Descripción Completa'}{' '}
+                                    <span className="font-normal text-stone-400 normal-case">
+                                        {form.category === 'Publicación'
+                                            ? '(Opcional · Texto para el campo "Prólogo" de Publicaciones en CYTED)'
+                                            : '(Opcional · Cuerpo completo para el campo "Descripción" de CYTED)'}
+                                    </span>
                                 </label>
                                 <textarea
                                     rows={5}
@@ -718,6 +933,21 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                                 <h3 className="text-base font-bold text-stone-800 mb-2 group-hover:text-teal-700 transition-colors leading-snug">
                                     {item.title}
                                 </h3>
+                                {(item.authors || item.doiIsbn || item.publicationType) && (
+                                    <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-stone-600 bg-indigo-50/50 border border-indigo-100 rounded-lg px-3 py-2">
+                                        {item.publicationType && (
+                                            <span className="font-bold text-indigo-800">{item.publicationType}</span>
+                                        )}
+                                        {item.authors && (
+                                            <span>· <strong>Autores:</strong> {item.authors}</span>
+                                        )}
+                                        {item.doiIsbn && (
+                                            <span className="font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-indigo-200 text-indigo-900">
+                                                {item.doiIsbn}
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
                                 <p className="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{item.summary}</p>
 
                                 {item.description && (
