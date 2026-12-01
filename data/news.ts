@@ -1,11 +1,17 @@
+export type NewsCategory = 'Noticia' | 'Evento' | 'Publicación' | 'Logro';
+
 export interface NewsItem {
   id: string;
   title: string;
   summary: string;
+  description?: string;
   date: string;
   source: string;
   country?: string;
   link: string;
+  category?: NewsCategory;
+  highlight?: string;
+  publishedInCyted?: boolean;
   isFromCloud?: boolean;
   authorName?: string;
   createdByUid?: string;
