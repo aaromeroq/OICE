@@ -16,6 +16,9 @@ export interface NewsItem {
   doiIsbn?: string;
   authors?: string;
   year?: string;
+  // Campos específicos de Eventos CYTED
+  endDate?: string;
+  location?: string;
   publishedInCyted?: boolean;
   isFromCloud?: boolean;
   authorName?: string;

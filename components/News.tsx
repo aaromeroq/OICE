@@ -49,6 +49,8 @@ const emptyForm = () => ({
     doiIsbn: '',
     authors: '',
     year: String(new Date().getFullYear()),
+    endDate: '',
+    location: '',
     source: 'Red RIPCEL - Eje 4',
     country: '',
     link: '',
@@ -104,6 +106,8 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                     doiIsbn: raw.doiIsbn || '',
                     authors: raw.authors || '',
                     year: raw.year || (raw.date ? String(raw.date).slice(0, 4) : ''),
+                    endDate: raw.endDate || '',
+                    location: raw.location || '',
                     publishedInCyted: Boolean(raw.publishedInCyted),
                     isFromCloud: true,
                     authorName: raw.authorName || '',
@@ -166,6 +170,8 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
             doiIsbn: item.doiIsbn || '',
             authors: item.authors || '',
             year: item.year || (item.date ? item.date.slice(0, 4) : String(new Date().getFullYear())),
+            endDate: item.endDate || '',
+            location: item.location || '',
             source: item.source,
             country: item.country || '',
             link: item.link === '#' ? '' : item.link,
@@ -193,6 +199,8 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                 doiIsbn: form.category === 'Publicación' ? form.doiIsbn.trim() : '',
                 authors: form.category === 'Publicación' ? form.authors.trim() : '',
                 year: form.category === 'Publicación' ? (form.year.trim() || form.date.slice(0, 4)) : '',
+                endDate: form.category === 'Evento' ? (form.endDate || form.date) : '',
+                location: form.category === 'Evento' ? form.location.trim() : '',
                 date: form.date || new Date().toISOString().split('T')[0],
                 source: form.source.trim() || 'Red RIPCEL',
                 country: form.country || '',
@@ -450,6 +458,85 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                                         )}
                                     </div>
                                 </>
+                            ) : cytedModalItem.category === 'Evento' ? (
+                                <>
+                                    {/* Título */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Título</div>
+                                            <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.title}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.title, 'Título')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Descripción */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-start justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Descripción (para editor TinyMCE)</div>
+                                            <div className="text-stone-700 mt-0.5 leading-relaxed whitespace-pre-line max-h-40 overflow-y-auto">
+                                                {buildCytedDescription(cytedModalItem)}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(buildCytedDescription(cytedModalItem), 'Descripción')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+
+                                    {/* Inicio & Fin */}
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-2">
+                                            <div>
+                                                <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Inicio</div>
+                                                <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.date}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.date, 'Fecha de Inicio')}
+                                                className="px-2.5 py-1 bg-stone-100 hover:bg-teal-50 text-stone-700 font-bold rounded-lg border border-stone-200"
+                                            >
+                                                📋
+                                            </button>
+                                        </div>
+                                        <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-2">
+                                            <div>
+                                                <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Fin</div>
+                                                <div className="font-mono font-bold text-stone-800 mt-0.5">{cytedModalItem.endDate || cytedModalItem.date}</div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => copyToClipboard(cytedModalItem.endDate || cytedModalItem.date, 'Fecha de Fin')}
+                                                className="px-2.5 py-1 bg-stone-100 hover:bg-teal-50 text-stone-700 font-bold rounded-lg border border-stone-200"
+                                            >
+                                                📋
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Localidad */}
+                                    <div className="p-3 rounded-xl border border-stone-200 bg-white flex items-center justify-between gap-3">
+                                        <div className="flex-1">
+                                            <div className="text-[10px] font-mono uppercase text-stone-400 font-bold">Localidad</div>
+                                            <div className="font-bold text-stone-800 mt-0.5">{cytedModalItem.location || cytedModalItem.country || 'Virtual / Iberoamérica'}</div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(cytedModalItem.location || cytedModalItem.country || 'Virtual / Iberoamérica', 'Localidad')}
+                                            className="px-3 py-1.5 bg-stone-100 hover:bg-teal-50 text-stone-700 hover:text-teal-800 font-bold rounded-lg border border-stone-200 flex-shrink-0"
+                                        >
+                                            📋 Copiar
+                                        </button>
+                                    </div>
+                                </>
                             ) : (
                                 <>
                                     {/* Fecha */}
@@ -674,6 +761,37 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                                     className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"
                                 />
                             </div>
+
+                            {form.category === 'Evento' && (
+                                <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                                    <div className="md:col-span-3 text-[10px] font-mono uppercase tracking-wider font-bold text-amber-900">
+                                        📅 Campos específicos de Eventos (Portal CYTED) · La "Fecha" superior se usa como Inicio
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            Fecha de Fin (CYTED)
+                                        </label>
+                                        <input
+                                            type="date"
+                                            value={form.endDate || form.date}
+                                            onChange={e => setForm({ ...form, endDate: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                        />
+                                    </div>
+                                    <div className="md:col-span-2">
+                                        <label className="block text-[11px] font-bold uppercase tracking-wider text-stone-600 mb-1">
+                                            Localidad / Sede (CYTED) *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            placeholder="Ej. Instituto de Ingeniería, UNAM – Ciudad de México (o Virtual - Google Meet)"
+                                            value={form.location}
+                                            onChange={e => setForm({ ...form, location: e.target.value })}
+                                            className="w-full px-3.5 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                                        />
+                                    </div>
+                                </div>
+                            )}
 
                             {form.category === 'Publicación' && (
                                 <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
@@ -933,6 +1051,19 @@ export const News: React.FC<NewsProps> = ({ userProfile }) => {
                                 <h3 className="text-base font-bold text-stone-800 mb-2 group-hover:text-teal-700 transition-colors leading-snug">
                                     {item.title}
                                 </h3>
+                                {item.category === 'Evento' && (item.location || item.endDate) && (
+                                    <div className="mb-2.5 flex flex-wrap items-center gap-3 text-xs text-amber-900 bg-amber-50/70 border border-amber-200 rounded-lg px-3 py-2">
+                                        <span>
+                                            <strong>📅 Fechas:</strong> {formatDate(item.date)}
+                                            {item.endDate && item.endDate !== item.date ? ` → ${formatDate(item.endDate)}` : ''}
+                                        </span>
+                                        {item.location && (
+                                            <span>
+                                                <strong>📍 Localidad:</strong> {item.location}
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
                                 {(item.authors || item.doiIsbn || item.publicationType) && (
                                     <div className="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-stone-600 bg-indigo-50/50 border border-indigo-100 rounded-lg px-3 py-2">
                                         {item.publicationType && (
